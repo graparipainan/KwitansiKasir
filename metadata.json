@@ -1,0 +1,6 @@
+{
+  "name": "Kuitansi Pembayaran Telkomsel",
+  "description": "Aplikasi form input, pratinjau, dan cetak kuitansi pembayaran kasir Telkomsel / GraPARI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
