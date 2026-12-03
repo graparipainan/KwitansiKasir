@@ -6,9 +6,83 @@ interface Props {
   onPreview: () => void;
 }
 
+const SATUAN = [
+  "",
+  "Satu",
+  "Dua",
+  "Tiga",
+  "Empat",
+  "Lima",
+  "Enam",
+  "Tujuh",
+  "Delapan",
+  "Sembilan",
+  "Sepuluh",
+  "Sebelas",
+];
+
+function konversiAngka(n: number): string {
+  if (n < 12) return SATUAN[n];
+  if (n < 20) return `${konversiAngka(n - 10)} Belas`;
+  if (n < 100) {
+    const sisa = n % 10;
+    return `${konversiAngka(Math.floor(n / 10))} Puluh${sisa ? ` ${konversiAngka(sisa)}` : ""}`;
+  }
+  if (n < 200) {
+    const sisa = n - 100;
+    return `Seratus${sisa ? ` ${konversiAngka(sisa)}` : ""}`;
+  }
+  if (n < 1000) {
+    const sisa = n % 100;
+    return `${konversiAngka(Math.floor(n / 100))} Ratus${sisa ? ` ${konversiAngka(sisa)}` : ""}`;
+  }
+  if (n < 2000) {
+    const sisa = n - 1000;
+    return `Seribu${sisa ? ` ${konversiAngka(sisa)}` : ""}`;
+  }
+  if (n < 1_000_000) {
+    const sisa = n % 1000;
+    return `${konversiAngka(Math.floor(n / 1000))} Ribu${sisa ? ` ${konversiAngka(sisa)}` : ""}`;
+  }
+  if (n < 1_000_000_000) {
+    const sisa = n % 1_000_000;
+    return `${konversiAngka(Math.floor(n / 1_000_000))} Juta${sisa ? ` ${konversiAngka(sisa)}` : ""}`;
+  }
+  if (n < 1_000_000_000_000) {
+    const sisa = n % 1_000_000_000;
+    return `${konversiAngka(Math.floor(n / 1_000_000_000))} Miliar${sisa ? ` ${konversiAngka(sisa)}` : ""}`;
+  }
+  if (n < 1_000_000_000_000_000) {
+    const sisa = n % 1_000_000_000_000;
+    return `${konversiAngka(Math.floor(n / 1_000_000_000_000))} Triliun${sisa ? ` ${konversiAngka(sisa)}` : ""}`;
+  }
+  return "";
+}
+
+function angkaKeTerbilang(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return "";
+  const num = Number(digits);
+  if (!Number.isSafeInteger(num)) return "";
+  if (num === 0) return "Nol Rupiah";
+  return `${konversiAngka(num)} Rupiah`;
+}
+
+function formatRupiah(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return "";
+  return digits.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
 export default function KwitansiForm({ data, onChange, onPreview }: Props) {
   const set = (field: keyof KwitansiData, value: string | boolean) => {
     onChange({ ...data, [field]: value });
+  };
+
+  const handleJumlahChange = (rawValue: string) => {
+    const formatted = formatRupiah(rawValue);
+    const terbilang = angkaKeTerbilang(rawValue);
+    onChange({ ...data, jumlahTransaksi: formatted, terbilang });
   };
 
   const setPembayaran = (field: keyof KwitansiData["pembayaran"], value: boolean) => {
@@ -157,15 +231,16 @@ export default function KwitansiForm({ data, onChange, onPreview }: Props) {
               <span className="text-sm text-gray-600">Rp.</span>
               <input
                 className={inputClass}
+                inputMode="numeric"
                 value={data.jumlahTransaksi}
-                onChange={(e) => set("jumlahTransaksi", e.target.value)}
+                onChange={(e) => handleJumlahChange(e.target.value)}
                 placeholder="0"
               />
             </div>
           </div>
           <div>
             <label className={labelClass}>Terbilang</label>
-            <input className={inputClass} value={data.terbilang} onChange={(e) => set("terbilang", e.target.value)} placeholder="Terbilang dalam huruf" />
+            <input className={inputClass} value={data.terbilang} onChange={(e) => set("terbilang", e.target.value)} placeholder="Otomatis terisi dari jumlah transaksi" />
           </div>
         </div>
 
