@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npm run build
+      - run: sed -i 's|"/telkomsel-header.png"|"./telkomsel-header.png"|g' src/components/KwitansiPreview.tsx && npx vite build --base=./
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
